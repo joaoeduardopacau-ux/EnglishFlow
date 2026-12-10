@@ -1,4 +1,4 @@
-import { initializeApp } from 'firebase/app'
+import { initializeApp, getApps, getApp } from 'firebase/app'
 import { getAuth, GoogleAuthProvider } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 
@@ -11,7 +11,7 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
-export const isConfigured = Boolean(firebaseConfig.apiKey)
+export const isConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId)
 
 let app = null
 let auth = null
@@ -19,9 +19,11 @@ let googleProvider = null
 let db = null
 
 if (isConfigured) {
-  app = initializeApp(firebaseConfig)
+  app = getApps().length ? getApp() : initializeApp(firebaseConfig)
   auth = getAuth(app)
+  auth.languageCode = 'pt-BR'
   googleProvider = new GoogleAuthProvider()
+  googleProvider.setCustomParameters({ prompt: 'select_account' })
   db = getFirestore(app)
 }
 

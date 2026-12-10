@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// Regras de segurança do Firestore para EnglishFlow.
+// Modelo: cada usuário só lê/escreve dentro do seu próprio documento em /users/{uid}.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Nega tudo que não casar com as regras abaixo.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // /users/{uid}/... → só o próprio dono autenticado.
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
